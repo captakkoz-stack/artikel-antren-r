@@ -19989,7 +19989,7 @@ html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
 <style id="tutorStyles">
 .tu-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tu-bar .fc-chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.tu-chat{display:flex;flex-direction:column;gap:10px;min-height:220px;max-height:58vh;overflow-y:auto;padding:4px 2px 8px;scroll-behavior:smooth}
+.tu-chat{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:50vh;overflow-y:auto;padding:4px 2px 8px;scroll-behavior:smooth}
 .tu-m{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;word-wrap:break-word}
 .tu-m.u{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
 .tu-m.a{align-self:flex-start;background:var(--x-bg-ffffff,#fff);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
@@ -20003,9 +20003,19 @@ html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
 .tu-in button{border:0;border-radius:12px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
 .tu-send{background:var(--teal);color:#fff}
 .tu-mic{background:var(--x-bg-eeeeee,#eee);color:var(--ink)}
-.tu-mic.rec{background:#B5503A;color:#fff}
 .tu-typing{opacity:.6;font-style:italic}
 .tu-setup input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:14px system-ui;margin:8px 0;background:var(--x-bg-ffffff,#fff);color:var(--ink)}
+.tu-voicebtn{background:#1E7B5A!important;color:#fff!important;border-color:#1E7B5A!important}
+.tu-vpanel{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px 8px;margin-bottom:6px;border-radius:16px;background:var(--x-bg-eeeeee,#f1ece0)}
+.tu-orb{width:92px;height:92px;border-radius:50%;border:0;font-size:38px;cursor:pointer;color:#fff;background:#1E7B5A;box-shadow:0 0 0 0 rgba(30,123,90,.5);transition:background .2s}
+.tu-orb.listen{animation:tuPulse 1.4s infinite}
+.tu-orb.think{background:#C9A66B;animation:tuSpin 1.2s linear infinite}
+.tu-orb.speak{background:#2B5B8A;animation:tuPulse2 1s infinite}
+@keyframes tuPulse{0%{box-shadow:0 0 0 0 rgba(30,123,90,.55)}100%{box-shadow:0 0 0 26px rgba(30,123,90,0)}}
+@keyframes tuPulse2{0%{box-shadow:0 0 0 0 rgba(43,91,138,.55)}100%{box-shadow:0 0 0 22px rgba(43,91,138,0)}}
+@keyframes tuSpin{0%{transform:scale(1)}50%{transform:scale(.92)}100%{transform:scale(1)}}
+.tu-vs{font-weight:700;font-size:14px}
+.tu-live{min-height:20px;font-size:14px;opacity:.75;text-align:center;font-style:italic;padding:0 8px}
 </style>
 <script>
 (function(){
@@ -20022,7 +20032,8 @@ html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
     buero:"Hallo! Du bist neu hier, oder? Ich bin Jonas. Wie heißt du?",
     wohnung:"Guten Tag! Sie interessieren sich für die Wohnung? Kommen Sie herein.",
     grammar:"Frag mich alles zur Grammatik, z. B. „Wann benutze ich Dativ?“ (Türkçe sorabilirsin.)"};
-  var ST={scen:"free",level:"A2",msgs:[],busy:false,rec:null};
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var ST={scen:"free",level:"A2",msgs:[],busy:false,rec:null,voice:false,vs:"",live:"",gen:0};
   try{ var sv=JSON.parse(localStorage.getItem("tutor_state")||"null"); if(sv){ ST.scen=sv.scen||"free"; ST.level=sv.level||"A2"; ST.msgs=sv.msgs||[]; } }catch(e){}
   function save(){ try{ localStorage.setItem("tutor_state",JSON.stringify({scen:ST.scen,level:ST.level,msgs:ST.msgs.slice(-40)})); }catch(e){} }
   function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
@@ -20032,14 +20043,14 @@ html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
   function bubble(m,i){
     if(m.role==="user") return '<div class="tu-m u">'+esc(m.content)+'</div>';
     var h='<div class="tu-m a"><span>'+esc(m.content)+'</span>';
-    if(m.tr) h+='<span class="tu-tr" id="tutr'+i+'" style="display:none">'+esc(m.tr)+'</span>';
+    if(m.tr) h+='<span class="tu-tr" id="tutr'+i+'" style="display:'+(ST.voice?'block':'none')+'">'+esc(m.tr)+'</span>';
     if(m.fix) h+='<div class="tu-fix"><b>Düzeltme</b>'+esc(m.fix)+'</div>';
     h+='<div class="tu-act"><button type="button" onclick="window.__tuSay('+i+')">🔊</button>'+(m.tr?'<button type="button" onclick="window.__tuTr('+i+')">TR</button>':'')+'</div></div>';
     return h;
   }
+  var VS_TXT={listen:"Dinliyorum… Almanca konuş",think:"Düşünüyorum…",speak:"Konuşuyor… (dokun, sözünü kes)"};
   function draw(){
     var el=document.getElementById("tutorSection"); if(!el) return;
-    var chat=document.getElementById("tuChat"), keep=chat?chat.scrollTop:0;
     if(!api()||!key()){
       el.innerHTML='<section class="panel tu-setup"><div class="list-header"><h2>🤖 AI Tutor · Gesprächspartner</h2></div>'+
         '<p class="pg-hint">Tutor henüz bağlı değil. Worker adresini ve şifreni gir (KURULUM.md · adım 5):</p>'+
@@ -20051,55 +20062,119 @@ html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
     SCEN.forEach(function(s){ h+='<button type="button" class="fc-chip'+(ST.scen===s[0]?' on':'')+'" onclick="window.__tuScen(\''+s[0]+'\')">'+s[1]+'</button>'; });
     h+='</div><div class="tu-bar">';
     ["A1","A2","B1"].forEach(function(l){ h+='<button type="button" class="fc-chip'+(ST.level===l?' on':'')+'" onclick="window.__tuLevel(\''+l+'\')">'+l+'</button>'; });
-    h+='<button type="button" class="fc-chip" onclick="window.__tuClear()">🗑 Yeni sohbet</button></div>';
+    h+='<button type="button" class="fc-chip" onclick="window.__tuClear()">🗑 Yeni sohbet</button>';
+    if(SR) h+='<button type="button" class="fc-chip tu-voicebtn" onclick="window.__tuVoice()">'+(ST.voice?'⏹ Sesli sohbeti bitir':'🎙 Sesli sohbet')+'</button>';
+    h+='</div>';
+    if(ST.voice) h+='<div class="tu-vpanel"><button type="button" class="tu-orb '+(ST.vs||'')+'" onclick="window.__tuOrb()" aria-label="Mikrofon">'+(ST.vs==="think"?'💭':ST.vs==="speak"?'🔊':'🎙')+'</button><div class="tu-vs">'+(VS_TXT[ST.vs]||"")+'</div><div class="tu-live" id="tuLive">'+esc(ST.live)+'</div></div>';
     h+='<div class="tu-chat" id="tuChat">';
     if(!ST.msgs.length) h+=bubble({role:"assistant",content:OPEN[ST.scen],tr:""},-1);
     ST.msgs.forEach(function(m,i){ h+=bubble(m,i); });
     if(ST.busy) h+='<div class="tu-m a tu-typing">…</div>';
     h+='</div><div class="tu-in"><textarea id="tuText" rows="1" placeholder="Almanca yaz (Türkçe de olur)…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();window.__tuSend();}"></textarea>';
-    if(window.SpeechRecognition||window.webkitSpeechRecognition) h+='<button type="button" class="tu-mic'+(ST.rec?' rec':'')+'" onclick="window.__tuMic()" aria-label="Konuş">🎤</button>';
+    if(SR) h+='<button type="button" class="tu-mic" onclick="window.__tuMic()" aria-label="Konuş">🎤</button>';
     h+='<button type="button" class="tu-send" onclick="window.__tuSend()" aria-label="Gönder">➤</button></div></section>';
     var tx=document.getElementById("tuText"), draft=tx?tx.value:"";
     el.innerHTML=h;
     var t2=document.getElementById("tuText"); if(t2&&draft) t2.value=draft;
-    var c2=document.getElementById("tuChat"); if(c2) c2.scrollTop=ST.busy||ST.msgs.length?c2.scrollHeight:keep;
+    var c2=document.getElementById("tuChat"); if(c2) c2.scrollTop=c2.scrollHeight;
   }
   window.renderTutor=draw;
+  function setLive(t){ ST.live=t; var e=document.getElementById("tuLive"); if(e) e.textContent=t; }
 
   window.__tuSetUrl=function(){ var v=(document.getElementById("tuUrl").value||"").trim(), k=(document.getElementById("tuKey").value||"").trim(); if(!/^https:\/\//.test(v)||!k) return; try{ localStorage.setItem("tutor_api",v); localStorage.setItem("tutor_key",k); }catch(e){} draw(); };
-  window.__tuScen=function(s){ if(ST.scen===s) return; ST.scen=s; ST.msgs=[]; save(); draw(); };
+  window.__tuScen=function(s){ if(ST.scen===s) return; stopVoice(); ST.scen=s; ST.msgs=[]; save(); draw(); };
   window.__tuLevel=function(l){ ST.level=l; save(); draw(); };
-  window.__tuClear=function(){ ST.msgs=[]; save(); draw(); };
+  window.__tuClear=function(){ stopVoice(); ST.msgs=[]; save(); draw(); };
   window.__tuTr=function(i){ var e=document.getElementById("tutr"+i); if(e) e.style.display=e.style.display==="none"?"block":"none"; };
   window.__tuSay=function(i){ var m=i<0?{content:OPEN[ST.scen]}:ST.msgs[i]; try{ if(typeof speak==="function") speak(m.content); }catch(e){} };
+
+  /* ---- tek seferlik mikrofon (metin kutusuna yazar) ---- */
   window.__tuMic=function(){
-    var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+    if(!SR||ST.voice) return;
     if(ST.rec){ try{ ST.rec.stop(); }catch(e){} return; }
     var r=new SR(); r.lang="de-DE"; r.interimResults=false; ST.rec=r;
     r.onresult=function(ev){ var t=ev.results[0][0].transcript; var tx=document.getElementById("tuText"); if(tx) tx.value=(tx.value?tx.value+" ":"")+t; };
-    r.onend=function(){ ST.rec=null; draw(); }; r.onerror=function(){ ST.rec=null; draw(); };
-    try{ r.start(); }catch(e){ ST.rec=null; } draw();
+    r.onend=function(){ ST.rec=null; }; r.onerror=function(){ ST.rec=null; };
+    try{ r.start(); }catch(e){ ST.rec=null; }
   };
-  window.__tuSend=async function(){
+
+  /* ---- sesli sohbet: dinle → gönder → sesli cevap → tekrar dinle ---- */
+  function cancelSpeech(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+  function stopRec(){ var r=ST.rec; ST.rec=null; if(r){ r.onend=null; r.onresult=null; r.onerror=null; try{ r.abort(); }catch(e){} } }
+  function stopVoice(){ ST.voice=false; ST.vs=""; ST.live=""; ST.gen++; stopRec(); cancelSpeech(); }
+  window.__tuVoice=function(){
+    if(!SR) return;
+    if(ST.voice){ stopVoice(); draw(); return; }
+    ST.voice=true; ST.gen++; ST.live=""; draw(); listen();
+  };
+  window.__tuOrb=function(){
+    if(!ST.voice) return;
+    if(ST.vs==="speak"){ ST.gen++; cancelSpeech(); listen(); }
+    else if(ST.vs==="listen"){ /* zaten dinliyor */ }
+  };
+  function setVS(s){ ST.vs=s; draw(); }
+  function listen(){
+    if(!ST.voice) return;
+    var gen=++ST.gen, got=false;
+    stopRec();
+    var r=new SR(); r.lang="de-DE"; r.interimResults=true; r.continuous=false; ST.rec=r;
+    r.onresult=function(ev){
+      if(gen!==ST.gen) return;
+      var t="", fin=false;
+      for(var i=ev.resultIndex;i<ev.results.length;i++){ t+=ev.results[i][0].transcript; if(ev.results[i].isFinal) fin=true; }
+      setLive(t);
+      if(fin && t.trim()){ got=true; ST.rec=null; sendText(t.trim()); }
+    };
+    r.onerror=function(ev){
+      if(gen!==ST.gen) return;
+      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ stopVoice(); draw(); try{ alert("Mikrofon izni gerekli. Tarayıcıda adres çubuğundaki kilit simgesinden mikrofona izin ver."); }catch(e){} }
+    };
+    r.onend=function(){
+      if(gen!==ST.gen||got||!ST.voice) return;
+      ST.rec=null; setTimeout(function(){ if(ST.voice&&gen===ST.gen&&ST.vs==="listen") listen(); },250);
+    };
+    ST.live=""; ST.vs="listen"; draw();
+    try{ r.start(); }catch(e){ setTimeout(function(){ if(ST.voice) listen(); },600); }
+  }
+  function speakThenListen(text){
+    var gen=++ST.gen;
+    if(!("speechSynthesis" in window)||typeof makeGermanUtter!=="function"){ listen(); return; }
+    cancelSpeech(); setVS("speak");
+    var u=makeGermanUtter(text,0.92); window.__tuUtter=u;
+    var done=false; function fin(){ if(done||gen!==ST.gen) return; done=true; if(ST.voice) listen(); }
+    u.onend=fin; u.onerror=fin;
+    try{ window.speechSynthesis.speak(u); }catch(e){ fin(); }
+  }
+
+  /* ---- gönderme ---- */
+  async function sendText(text){
     if(ST.busy) return;
-    var tx=document.getElementById("tuText"), text=(tx&&tx.value||"").trim(); if(!text) return;
     if(ST.scen!=="grammar" && !ST.msgs.length) ST.msgs.push({role:"assistant",content:OPEN[ST.scen],tr:""});
-    ST.msgs.push({role:"user",content:text.slice(0,600)}); if(tx) tx.value="";
-    ST.busy=true; save(); draw();
+    ST.msgs.push({role:"user",content:text.slice(0,600)});
+    ST.busy=true; ST.live=""; if(ST.voice) ST.vs="think"; save(); draw();
+    var ok=false;
     try{
       var r=await fetch(api(),{method:"POST",headers:{"Content-Type":"application/json","X-Tutor-Key":key()},
-        body:JSON.stringify({level:ST.level,scenario:ST.scen,messages:ST.msgs.map(function(m){return {role:m.role,content:m.content};})})});
+        body:JSON.stringify({level:ST.level,scenario:ST.scen,voice:ST.voice,messages:ST.msgs.map(function(m){return {role:m.role,content:m.content};})})});
       var d=await r.json();
       if(!r.ok) throw new Error(d.message||("Hata "+r.status));
-      ST.msgs.push({role:"assistant",content:d.reply,tr:d.tr,fix:d.correction});
+      ST.msgs.push({role:"assistant",content:d.reply,tr:d.tr,fix:d.correction}); ok=true;
     }catch(e){
       ST.msgs.push({role:"assistant",content:"Verbindung fehlgeschlagen. ("+(e.message||"ağ hatası")+")",tr:"",fix:""});
     }
-    ST.busy=false; save(); draw();
+    ST.busy=false; save();
+    if(ST.voice){ draw(); if(ok) speakThenListen(ST.msgs[ST.msgs.length-1].content); else { stopVoice(); draw(); } }
+    else draw();
+  }
+  window.__tuSend=function(){
+    if(ST.busy) return;
+    var tx=document.getElementById("tuText"), text=(tx&&tx.value||"").trim(); if(!text) return;
+    if(tx) tx.value=""; if(ST.voice){ ST.gen++; stopRec(); cancelSpeech(); }
+    sendText(text);
   };
+  document.addEventListener("visibilitychange",function(){ if(document.hidden&&ST.voice){ stopVoice(); try{ draw(); }catch(e){} } });
 })();
 </script>
-
 
 <script>try{setBottomNavActive(window.__section||"home");}catch(e){}</script>
 </body>
