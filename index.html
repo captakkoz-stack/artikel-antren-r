@@ -1710,6 +1710,12 @@ html[data-theme="dark"] .test-subtab:nth-child(5){border-color:#ee8fa5;}
   .pf-note{color:var(--x-tx-555555,#555);font-size:12px;margin-right:5px;}
   td.perf-cell{font-size:14px;}
   td.praet-cell{font-size:14px;}
+  .refl-badge{font-size:12px; margin-left:3px; vertical-align:baseline;}
+  .prep-badge{display:inline-block; font-size:11px; font-weight:700; padding:0 6px; border-radius:7px; border:1px solid transparent; vertical-align:baseline; margin-left:3px; white-space:nowrap;}
+  .prep-badge.pb-a{background:#E3EEF7; color:#1f4e79; border-color:#9dc3e6;}
+  .prep-badge.pb-d{background:#FCE7E9; color:#8a2535; border-color:#e6a9b2;}
+  html[data-theme="dark"] .prep-badge.pb-a{background:#17344d; color:#a9cdee; border-color:#2f5f8c;}
+  html[data-theme="dark"] .prep-badge.pb-d{background:#4a2330; color:#eeb2bd; border-color:#8a3d52;}
   td.praet-cell .pf-part{font-weight:700;overflow-wrap:anywhere;}
   @media (min-width:601px){ td.praet-cell{white-space:nowrap;} }
   td.perf-cell .pf-part{font-weight:700;overflow-wrap:anywhere;}
@@ -9705,9 +9711,7 @@ const STARTER_VERBS = [
   {"verb": "mitarbeiten", "perf": "hat mitgearbeitet", "pg": "trn", "perfEx": "Alle haben am Projekt mitgearbeitet.", "perfExTr": "Herkes projede birlikte çalıştı.", "emoji": "👥", "tr": "birlikte çalışmak", "beispiel": "Ich arbeite gern im Team mit.", "beispielTr": "Takımda çalışmayı severim.", "conj": {"ich": "arbeite mit", "du": "arbeitest mit", "er": "arbeitet mit", "wir": "arbeiten mit", "ihr": "arbeitet mit", "sie": "arbeiten mit"}, "imperativ": {"du": "Arbeite mit!", "ihr": "Arbeitet mit!", "sie": "Arbeiten Sie mit!"}, "kat": "is"},
   {"verb": "vermuten", "perf": "hat vermutet", "pg": "gsz", "perfEx": "Ich habe das schon vermutet.", "perfExTr": "Bunu zaten tahmin etmiştim.", "emoji": "🔍", "tr": "tahmin etmek / sanmak", "beispiel": "Ich vermute, dass er krank ist.", "beispielTr": "Sanırım hasta.", "conj": {"ich": "vermute", "du": "vermutest", "er": "vermutet", "wir": "vermuten", "ihr": "vermutet", "sie": "vermuten"}, "imperativ": {"du": "Vermute!", "ihr": "Vermutet!", "sie": "Vermuten Sie!"}, "kat": "iletisim"},
   {"verb": "betreuen", "perf": "hat betreut", "pg": "gsz", "perfEx": "Sie hat die Kinder betreut.", "perfExTr": "Çocuklara baktı.", "emoji": "👩‍🏫", "tr": "bakmak / ilgilenmek", "beispiel": "Ich betreue das Projekt.", "beispielTr": "Projeyle ben ilgileniyorum.", "conj": {"ich": "betreue", "du": "betreust", "er": "betreut", "wir": "betreuen", "ihr": "betreut", "sie": "betreuen"}, "imperativ": {"du": "Betreu!", "ihr": "Betreut!", "sie": "Betreuen Sie!"}, "kat": "is"},
-  {"verb": "sich bewerben", "perf": "hat sich beworben", "pg": "dzs", "perfEx": "Ich habe mich um die Stelle beworben.", "perfExTr": "İş için başvurdum.", "emoji": "📝", "tr": "başvurmak", "beispiel": "Ich bewerbe mich bei einer Firma.", "beispielTr": "Bir firmaya başvuruyorum.", "conj": {"ich": "bewerbe mich", "du": "bewirbst dich", "er": "bewirbt sich", "wir": "bewerben uns", "ihr": "bewerbt euch", "sie": "bewerben sich"}, "imperativ": {"du": "Bewirb dich!", "ihr": "Bewerbt euch!", "sie": "Bewerben Sie sich!"}, "kat": "is"},
-  {"verb": "bewerten", "perf": "hat bewertet", "pg": "gsz", "perfEx": "Der Lehrer hat den Test bewertet.", "perfExTr": "Öğretmen testi değerlendirdi.", "emoji": "⭐", "tr": "değerlendirmek", "beispiel": "Ich bewerte das Hotel mit fünf Sternen.", "beispielTr": "Oteli beş yıldızla değerlendiriyorum.", "conj": {"ich": "bewerte", "du": "bewertest", "er": "bewertet", "wir": "bewerten", "ihr": "bewertet", "sie": "bewerten"}, "imperativ": {"du": "Bewerte!", "ihr": "Bewertet!", "sie": "Bewerten Sie!"}, "kat": "is"},
-  {"verb": "sich kümmern", "perf": "hat sich gekümmert", "pg": "duz", "perfEx": "Ich habe mich um alles gekümmert.", "perfExTr": "Her şeyle ben ilgilendim.", "emoji": "🫶", "tr": "ilgilenmek (um ile)", "beispiel": "Ich kümmere mich um die Gäste.", "beispielTr": "Misafirlerle ilgileniyorum.", "conj": {"ich": "kümmere mich", "du": "kümmerst dich", "er": "kümmert sich", "wir": "kümmern uns", "ihr": "kümmert euch", "sie": "kümmern sich"}, "imperativ": {"du": "Kümmere dich!", "ihr": "Kümmert euch!", "sie": "Kümmern Sie sich!"}, "kat": "gunluk"}
+  {"verb": "bewerten", "perf": "hat bewertet", "pg": "gsz", "perfEx": "Der Lehrer hat den Test bewertet.", "perfExTr": "Öğretmen testi değerlendirdi.", "emoji": "⭐", "tr": "değerlendirmek", "beispiel": "Ich bewerte das Hotel mit fünf Sternen.", "beispielTr": "Oteli beş yıldızla değerlendiriyorum.", "conj": {"ich": "bewerte", "du": "bewertest", "er": "bewertet", "wir": "bewerten", "ihr": "bewertet", "sie": "bewerten"}, "imperativ": {"du": "Bewerte!", "ihr": "Bewertet!", "sie": "Bewerten Sie!"}, "kat": "is"}
 ];
 
 const STARTER_ADJEKTIVE = [
@@ -11236,6 +11240,7 @@ function verbAltText(v){
   const c = v.conj || {}, im = v.imperativ || {};
   return [v.perf, c.ich, c.du, c.er, c.wir, c.ihr, c.sie, im.du, im.ihr, im.sie].filter(Boolean).join(" ").toLowerCase().replace(/[!]/g, "");
 }
+var VERB_PREP = {"warten": ["auf", "A"], "denken": ["an", "A"], "freuen": ["auf/über", "A"], "interessieren": ["für", "A"], "ärgern": ["über", "A"], "sprechen": ["über", "A"], "kümmern": ["um", "A"], "bitten": ["um", "A"], "träumen": ["von", "D"], "erinnern": ["an", "A"], "einladen": ["zu", "D"], "antworten": ["auf", "A"], "hoffen": ["auf", "A"], "achten": ["auf", "A"], "gehören": ["zu", "D"], "bewerben": ["um", "A"], "verlieben": ["in", "A"], "treffen": ["mit", "D"], "telefonieren": ["mit", "D"], "beschweren": ["über", "A"], "entscheiden": ["für", "A"], "unterhalten": ["über", "A"], "diskutieren": ["über", "A"], "helfen": ["bei", "D"], "fragen": ["nach", "D"], "suchen": ["nach", "D"], "riechen": ["nach", "D"], "schmecken": ["nach", "D"], "aufhören": ["mit", "D"], "anfangen": ["mit", "D"], "beginnen": ["mit", "D"], "vorbereiten": ["auf", "A"], "entschuldigen": ["für", "A"], "glauben": ["an", "A"], "gratulieren": ["zu", "D"], "passen": ["zu", "D"]};
 function renderVerbs(){
   updatePerfBtn();
   const tbody = document.getElementById("verbTableBody");
@@ -11259,9 +11264,13 @@ function renderVerbs(){
     const realIdx = verbs.indexOf(v);
     const revealed = revealedVerbs.has(realIdx);
     const tr = document.createElement("tr");
-    const verbDisplay = revealed
+    const reflBadge = (typeof isReflexiveVerb==="function" && isReflexiveVerb(v)) ? ' <span class="refl-badge" title="Dönüşlü fiil (reflexiv)">🔄</span>' : '';
+    const _vbBase = String(v.verb||"").replace(/^sich\s+/,"");
+    const _pp = (typeof VERB_PREP!=="undefined") ? VERB_PREP[_vbBase] : null;
+    const prepBadge = _pp ? ' <span class="prep-badge pb-'+(_pp[1]==="A"?"a":"d")+'" title="sabit edat ('+(_pp[1]==="A"?"Akkusativ":"Dativ")+')">'+_pp[0]+'·'+_pp[1]+'</span>' : '';
+    const verbDisplay = (revealed
       ? `${escapeHtml(v.verb)} <span class="tr-part">— ${escapeHtml(v.tr) || "?"}</span>`
-      : escapeHtml(v.verb);
+      : escapeHtml(v.verb)) + reflBadge + prepBadge;
     tr.innerHTML = `
       <td class="emoji-cell">${escapeHtml(v.emoji)}</td>
       <td class="word-cell" data-idx="${realIdx}">${verbDisplay}</td>
