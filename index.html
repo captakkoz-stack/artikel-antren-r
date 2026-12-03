@@ -1460,10 +1460,13 @@ html[data-theme="dark"] .kg-wrap{
     #verbTable tr{grid-template-columns:30px 1fr 34px 34px 34px;}
     #verbTable td:nth-child(1){grid-area:1 / 1;}
     #verbTable td:nth-child(2){grid-area:1 / 2 / 2 / 4;}
-    #verbTable td:nth-child(3){grid-area:2 / 2 / 3 / 4;}
-    #verbTable td:nth-child(4){grid-area:1 / 4;}
-    #verbTable td:nth-child(5){grid-area:2 / 4 / 3 / 6;}
-    #verbTable td:nth-child(6){grid-area:1 / 5;}
+    #verbTable td:nth-child(5){grid-area:1 / 4;}
+    #verbTable td:nth-child(7){grid-area:1 / 5;}
+    #verbTable td:nth-child(3){grid-area:2 / 1 / 3 / 4;}
+    #verbTable td:nth-child(4){grid-area:3 / 1 / 4 / 4;}
+    #verbTable td:nth-child(6){grid-area:2 / 4 / 4 / 6; align-self:center;}
+    #verbTable td.perf-cell::before{content:"Perfekt: "; color:var(--x-tx-999999); font-size:11px;}
+    #verbTable td.praet-cell::before{content:"Präteritum: "; color:var(--x-tx-999999); font-size:11px;}
     table.mob-rows5 tr{grid-template-columns:30px 1fr 34px 34px;}
   }
   /* --- Dokunmatik cihazlar: iOS yakınlaşmasını önle + parmak dostu hedefler (kuralların EN SONUNDA olmalı) --- */
@@ -1706,6 +1709,9 @@ html[data-theme="dark"] .test-subtab:nth-child(5){border-color:#ee8fa5;}
   .pf-aux.sein{background:var(--der);}
   .pf-note{color:var(--x-tx-555555,#555);font-size:12px;margin-right:5px;}
   td.perf-cell{font-size:14px;}
+  td.praet-cell{font-size:14px;}
+  td.praet-cell .pf-part{font-weight:700;overflow-wrap:anywhere;}
+  @media (min-width:601px){ td.praet-cell{white-space:nowrap;} }
   td.perf-cell .pf-part{font-weight:700;overflow-wrap:anywhere;}
   td.perf-cell.pf-hidden .pf-txt{filter:blur(7px);cursor:pointer;user-select:none;}
   td.perf-cell.pf-hidden{cursor:pointer;}
@@ -2230,7 +2236,7 @@ html[data-theme="dark"] .hs-ic{stroke:#8FD0F5 !important;}
 
       <div class="wordlist-scroll">
         <table id="verbTable" class="mob-rows">
-          <thead><tr><th></th><th>Fiil (Infinitiv)</th><th>Perfekt</th><th></th><th></th><th>Örnek Cümle</th></tr></thead>
+          <thead><tr><th></th><th>Fiil (Infinitiv)</th><th>Perfekt</th><th>Präteritum</th><th></th><th></th><th>Örnek Cümle</th></tr></thead>
           <tbody id="verbTableBody"></tbody>
         </table>
       </div>
@@ -7453,7 +7459,6 @@ html[data-theme="dark"] .hs-ic{stroke:#8FD0F5 !important;}
   <div id="ilerlemeSection" style="display:none;"></div>
   <div id="kartlarSection" style="display:none;"></div>
   <div id="diyalogSection" style="display:none;"></div>
-  <div id="tutorSection" style="display:none;"></div>
 
   <div id="hikayelerSection" class="kg-wrap" style="display:none;">
     <div class="kg-switch" id="kgSwitch">
@@ -10738,12 +10743,8 @@ const HOME_TILES = [
     {t:"testler", ic:"🎯", n:"Testler", de:"Tests & Übungen", s:()=>"Antrenman modu", c:"#C9A66B"},
     {t:"diyalog", ic:"💬", n:"Diyaloglar", de:"Alltagsdialoge", s:()=>(window.__dlgN||"")+" günlük konuşma", c:"#B5503A"},
     {t:"kartlar", ic:"🃏", n:"Kelime Kartları", de:"Karteikarten", s:()=>"Kaydır · tekrar et", c:"#2C8C99"},
-    {t:"ilerleme", ic:"📊", n:"İlerleme", de:"Fortschritt", s:()=>"Seri · grafik · tekrar", c:"#7A5C9E"},
-    {t:"tutor", ic:"🤖", n:"AI Tutor", de:"Gesprächspartner", s:()=>"Konuş · düzelt · öğren", c:"#1E7B5A"}]}
+    {t:"ilerleme", ic:"📊", n:"İlerleme", de:"Fortschritt", s:()=>"Seri · grafik · tekrar", c:"#7A5C9E"}]}
 ];
-try{ if(/[?&]tutor=1|#tutor/.test(location.search+location.hash)) localStorage.setItem("tutor_on","1"); }catch(e){}
-(function(){ var on=false; try{ on=localStorage.getItem("tutor_on")==="1"; }catch(e){}
-  if(!on) HOME_TILES.forEach(function(g){ g.items=g.items.filter(function(i){ return i.t!=="tutor"; }); }); })();
 const TAB_TITLES = {}, TAB_COLORS = {};
 HOME_TILES.forEach(g=>g.items.forEach(i=>{TAB_TITLES[i.t]=i.ic+" "+i.n+" · "+i.de; TAB_COLORS[i.t]=i.c;}));
 window.__resumeGrid=function(){
@@ -10759,7 +10760,7 @@ window.__resumeGrid=function(){
 const SECTIONS = [
   {id:"home", ic:"\ud83c\udfe0", n:"Ana Sayfa"},
   {id:"sozluk", ic:"\ud83d\udcda", n:"S\u00f6zl\u00fck", title:"S\u00f6zl\u00fck", de:"Kelime hazinesi \u00b7 isim, fiil, s\u0131fat, zarf\u2026", tools:["artikel","verben","adj","adv","konj","praep","frage","saat"]},
-  {id:"pratik", ic:"\ud83c\udfaf", n:"Pratik", title:"Pratik", de:"Test \u00b7 kelime kart\u0131 \u00b7 tekrar", tools:["testler","kartlar","ilerleme","tutor"]},
+  {id:"pratik", ic:"\ud83c\udfaf", n:"Pratik", title:"Pratik", de:"Test \u00b7 kelime kart\u0131 \u00b7 tekrar", tools:["testler","kartlar","ilerleme"]},
   {id:"oku", ic:"\ud83d\udcd6", n:"Oku", title:"Oku & Dinle", de:"Hik\u00e2yeler \u00b7 diyaloglar", tools:["hikayeler","diyalog"]},
   {id:"gramer", ic:"\ud83d\udccc", n:"Gramer", redirect:"referans"}
 ];
@@ -10858,8 +10859,6 @@ function switchTabInner(tab){
     if(ke) ke.style.display = tab === "kartlar" ? "block" : "none";
     const de = document.getElementById("diyalogSection"); if(de) de.style.display = tab === "diyalog" ? "block" : "none";
     if(tab === "diyalog" && window.renderDiyalog) window.renderDiyalog();
-    const tu = document.getElementById("tutorSection"); if(tu) tu.style.display = tab === "tutor" ? "block" : "none";
-    if(tab === "tutor" && window.renderTutor) window.renderTutor();
     if(tab === "ilerleme" && window.renderIlerleme) window.renderIlerleme();
     if(tab === "kartlar" && window.renderKartlar) window.renderKartlar(false); }
   if(tab === "referans"){
@@ -11197,6 +11196,14 @@ function perfHtml(v){
   return '<span class="pf-txt">' + (m[1] ? '<span class="pf-note">' + escapeHtml(m[1]) + '</span>' : '') +
     '<span class="pf-aux ' + (m[2] === "ist" ? "sein" : "haben") + '">' + m[2] + '</span><span class="pf-part pf-chip ' + (v.pg || "") + '">' + perfPartHtml(m[3], v.pg) + '</span></span>';
 }
+function praetHtml(v){
+  try{
+    var pf = (typeof praetForms==="function") ? praetForms(v) : null;
+    if(!pf) return "—";
+    var form = pf[2][1]; // er / sie / es biçimi (sözlük biçimi)
+    return '<span class="pf-txt"><span class="pf-part pf-chip ' + (v.pg || "") + '">' + escapeHtml(form) + '</span></span>';
+  }catch(e){ return "—"; }
+}
 const PF_GROUPS = [
   ["all","Tümü",""],
   ["duz","Düzenli","<b>Düzenli (schwach):</b> ge + kök + <b>-t</b> → <b>ge</b>mach<b>t</b>, <b>ge</b>kauf<b>t</b>, <b>ge</b>spiel<b>t</b>."],
@@ -11242,7 +11249,7 @@ function renderVerbs(){
   if(perfFilter !== "all") filtered = filtered.filter(v => v.pg === perfFilter);
 
   if(filtered.length === 0){
-    tbody.innerHTML = `<tr><td colspan="6" class="no-match">${query ? '"' + escapeHtml(query) + '" için ' : ""}sonuç bulunamadı.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" class="no-match">${query ? '"' + escapeHtml(query) + '" için ' : ""}sonuç bulunamadı.</td></tr>`;
     return;
   }
 
@@ -11259,13 +11266,14 @@ function renderVerbs(){
       <td class="emoji-cell">${escapeHtml(v.emoji)}</td>
       <td class="word-cell" data-idx="${realIdx}">${verbDisplay}</td>
       <td class="perf-cell${perfHidden && !revealedPerf.has(realIdx) ? " pf-hidden" : ""}" data-idx="${realIdx}">${perfHtml(v)}</td>
+      <td class="praet-cell">${praetHtml(v)}</td>
       <td class="speak-cell"><button class="speak-btn" data-idx="${realIdx}" title="Dinle"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display:block"><path d="M3 10v4h4l5 5V5L7 10H3z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.48c1.23-.95 2-2.47 2-4.24z"/><path d="M14.5 3.23v2.06c2.89 1.06 5 3.84 5 7.11s-2.11 6.05-5 7.11v2.06c4.01-1.09 7-4.86 7-9.17s-2.99-8.08-7-9.17z"/></svg></button></td>
       <td><button class="conj-btn" data-idx="${realIdx}">çekim</button></td>
       <td><button class="beispiel-btn" data-idx="${realIdx}" title="Örnek cümle">📘</button></td>
     `;
     tbody.appendChild(tr);
   });
-  if(moreCount > 0) tbody.insertAdjacentHTML("beforeend", moreRowHtml("verbs", moreCount, 6, "fiil"));
+  if(moreCount > 0) tbody.insertAdjacentHTML("beforeend", moreRowHtml("verbs", moreCount, 7, "fiil"));
 }
 
 document.getElementById("verbTableBody").addEventListener("click", (e)=>{
@@ -19508,7 +19516,6 @@ var IC={
  diyalog:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
  kartlar:'<rect x="7" y="3" width="13" height="16" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/>',
  ilerleme:'<path d="M5 20V11M12 20V4M19 20v-6M3 20h18"/>',
- tutor:'<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 7V3.5M9 12.5h.01M15 12.5h.01M9.5 16h5"/>',
  "ref-nomen":'<path d="M3 12.5V4a1 1 0 0 1 1-1h8.5a1 1 0 0 1 .7.3l7.5 7.5a1 1 0 0 1 0 1.4l-8.5 8.5a1 1 0 0 1-1.4 0L3.3 13.2a1 1 0 0 1-.3-.7z"/><circle cx="8" cy="8" r="1.4"/>',
  "ref-satz":'<path d="M4 6h16M4 12h10M4 18h13"/>',
  "ref-zamir":'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
@@ -19986,196 +19993,6 @@ html[data-theme="dark"] #bottomNav{background:#0A1118;border-top-color:rgba(255,
 html[data-theme="dark"] #bottomNav .bn-item{color:rgba(230,225,210,.5);}
 html[data-theme="dark"] #bottomNav .bn-item.active{color:#E9C98A;}
 </style>
-<style id="tutorStyles">
-.tu-bar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.tu-bar .fc-chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.tu-chat{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:50vh;overflow-y:auto;padding:4px 2px 8px;scroll-behavior:smooth}
-.tu-m{max-width:88%;padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.45;word-wrap:break-word}
-.tu-m.u{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:4px}
-.tu-m.a{align-self:flex-start;background:var(--x-bg-ffffff,#fff);border:1px solid var(--line);color:var(--ink);border-bottom-left-radius:4px}
-.tu-tr{display:block;margin-top:6px;font-size:12.5px;opacity:.7}
-.tu-fix{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--h-akk-bg,#FBE9DA);color:var(--ink);font-size:13px;line-height:1.4;border-left:3px solid var(--h-akk,#C2611D)}
-.tu-fix b{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;opacity:.75;margin-bottom:2px}
-.tu-act{display:flex;gap:6px;margin-top:6px}
-.tu-act button{background:none;border:1px solid var(--line);border-radius:999px;font-size:12px;padding:3px 10px;color:var(--ink);cursor:pointer}
-.tu-in{display:flex;gap:8px;margin-top:10px;align-items:flex-end}
-.tu-in textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px system-ui,Helvetica,Arial,sans-serif;background:var(--x-bg-ffffff,#fff);color:var(--ink);min-height:44px;max-height:120px}
-.tu-in button{border:0;border-radius:12px;min-width:44px;height:44px;font-size:18px;cursor:pointer}
-.tu-send{background:var(--teal);color:#fff}
-.tu-mic{background:var(--x-bg-eeeeee,#eee);color:var(--ink)}
-.tu-typing{opacity:.6;font-style:italic}
-.tu-setup input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:14px system-ui;margin:8px 0;background:var(--x-bg-ffffff,#fff);color:var(--ink)}
-.tu-voicebtn{background:#1E7B5A!important;color:#fff!important;border-color:#1E7B5A!important}
-.tu-vpanel{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 8px 8px;margin-bottom:6px;border-radius:16px;background:var(--x-bg-eeeeee,#f1ece0)}
-.tu-orb{width:92px;height:92px;border-radius:50%;border:0;font-size:38px;cursor:pointer;color:#fff;background:#1E7B5A;box-shadow:0 0 0 0 rgba(30,123,90,.5);transition:background .2s}
-.tu-orb.listen{animation:tuPulse 1.4s infinite}
-.tu-orb.think{background:#C9A66B;animation:tuSpin 1.2s linear infinite}
-.tu-orb.speak{background:#2B5B8A;animation:tuPulse2 1s infinite}
-@keyframes tuPulse{0%{box-shadow:0 0 0 0 rgba(30,123,90,.55)}100%{box-shadow:0 0 0 26px rgba(30,123,90,0)}}
-@keyframes tuPulse2{0%{box-shadow:0 0 0 0 rgba(43,91,138,.55)}100%{box-shadow:0 0 0 22px rgba(43,91,138,0)}}
-@keyframes tuSpin{0%{transform:scale(1)}50%{transform:scale(.92)}100%{transform:scale(1)}}
-.tu-vs{font-weight:700;font-size:14px}
-.tu-live{min-height:20px;font-size:14px;opacity:.75;text-align:center;font-style:italic;padding:0 8px}
-</style>
-<script>
-(function(){
-  /* ====== AYAR: Worker adresini buraya yaz (kurulum adım 5) ====== */
-  var TUTOR_API_URL = "";   // boş bırak: adres ve şifre cihazda saklanır (sadece sana özel)
-  /* =============================================================== */
-
-  var SCEN=[["free","💬 Serbest"],["cafe","☕ Kafe"],["arzt","🩺 Doktor"],["bahnhof","🚆 Bahnhof"],["hotel","🏨 Hotel"],["buero","🏢 Ofis"],["wohnung","🏠 Daire"],["grammar","📐 Gramer sor"]];
-  var OPEN={free:"Hallo! Wie geht es dir heute? Erzähl mir etwas über deinen Tag.",
-    cafe:"Guten Tag! Willkommen im Café. Was möchten Sie trinken?",
-    arzt:"Guten Tag! Was kann ich für Sie tun? Wo tut es weh?",
-    bahnhof:"Guten Tag! Wohin möchten Sie fahren?",
-    hotel:"Guten Abend! Willkommen im Hotel. Haben Sie eine Reservierung?",
-    buero:"Hallo! Du bist neu hier, oder? Ich bin Jonas. Wie heißt du?",
-    wohnung:"Guten Tag! Sie interessieren sich für die Wohnung? Kommen Sie herein.",
-    grammar:"Frag mich alles zur Grammatik, z. B. „Wann benutze ich Dativ?“ (Türkçe sorabilirsin.)"};
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  var ST={scen:"free",level:"A2",msgs:[],busy:false,rec:null,voice:false,vs:"",live:"",gen:0};
-  try{ var sv=JSON.parse(localStorage.getItem("tutor_state")||"null"); if(sv){ ST.scen=sv.scen||"free"; ST.level=sv.level||"A2"; ST.msgs=sv.msgs||[]; } }catch(e){}
-  function save(){ try{ localStorage.setItem("tutor_state",JSON.stringify({scen:ST.scen,level:ST.level,msgs:ST.msgs.slice(-40)})); }catch(e){} }
-  function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-  function key(){ try{ return localStorage.getItem("tutor_key")||""; }catch(e){ return ""; } }
-  function api(){ var u=TUTOR_API_URL; if(!u){ try{ u=localStorage.getItem("tutor_api")||""; }catch(e){} } return u.replace(/\/+$/,""); }
-
-  function bubble(m,i){
-    if(m.role==="user") return '<div class="tu-m u">'+esc(m.content)+'</div>';
-    var h='<div class="tu-m a"><span>'+esc(m.content)+'</span>';
-    if(m.tr) h+='<span class="tu-tr" id="tutr'+i+'" style="display:'+(ST.voice?'block':'none')+'">'+esc(m.tr)+'</span>';
-    if(m.fix) h+='<div class="tu-fix"><b>Düzeltme</b>'+esc(m.fix)+'</div>';
-    h+='<div class="tu-act"><button type="button" onclick="window.__tuSay('+i+')">🔊</button>'+(m.tr?'<button type="button" onclick="window.__tuTr('+i+')">TR</button>':'')+'</div></div>';
-    return h;
-  }
-  var VS_TXT={listen:"Dinliyorum… Almanca konuş",think:"Düşünüyorum…",speak:"Konuşuyor… (dokun, sözünü kes)"};
-  function draw(){
-    var el=document.getElementById("tutorSection"); if(!el) return;
-    if(!api()||!key()){
-      el.innerHTML='<section class="panel tu-setup"><div class="list-header"><h2>🤖 AI Tutor · Gesprächspartner</h2></div>'+
-        '<p class="pg-hint">Tutor henüz bağlı değil. Worker adresini ve şifreni gir (KURULUM.md · adım 5):</p>'+
-        '<input id="tuUrl" type="url" placeholder="https://deutschfunke-tutor.xxx.workers.dev"><input id="tuKey" type="password" placeholder="Tutor şifren" autocomplete="off"><button type="button" class="btn-main" style="padding:10px 18px;border:0;border-radius:10px" onclick="window.__tuSetUrl()">Kaydet</button></section>';
-      return;
-    }
-    var h='<section class="panel"><div class="list-header"><h2>🤖 AI Tutor · Gesprächspartner</h2></div>'+
-      '<div class="tu-bar">';
-    SCEN.forEach(function(s){ h+='<button type="button" class="fc-chip'+(ST.scen===s[0]?' on':'')+'" onclick="window.__tuScen(\''+s[0]+'\')">'+s[1]+'</button>'; });
-    h+='</div><div class="tu-bar">';
-    ["A1","A2","B1"].forEach(function(l){ h+='<button type="button" class="fc-chip'+(ST.level===l?' on':'')+'" onclick="window.__tuLevel(\''+l+'\')">'+l+'</button>'; });
-    h+='<button type="button" class="fc-chip" onclick="window.__tuClear()">🗑 Yeni sohbet</button>';
-    if(SR) h+='<button type="button" class="fc-chip tu-voicebtn" onclick="window.__tuVoice()">'+(ST.voice?'⏹ Sesli sohbeti bitir':'🎙 Sesli sohbet')+'</button>';
-    h+='</div>';
-    if(ST.voice) h+='<div class="tu-vpanel"><button type="button" class="tu-orb '+(ST.vs||'')+'" onclick="window.__tuOrb()" aria-label="Mikrofon">'+(ST.vs==="think"?'💭':ST.vs==="speak"?'🔊':'🎙')+'</button><div class="tu-vs">'+(VS_TXT[ST.vs]||"")+'</div><div class="tu-live" id="tuLive">'+esc(ST.live)+'</div></div>';
-    h+='<div class="tu-chat" id="tuChat">';
-    if(!ST.msgs.length) h+=bubble({role:"assistant",content:OPEN[ST.scen],tr:""},-1);
-    ST.msgs.forEach(function(m,i){ h+=bubble(m,i); });
-    if(ST.busy) h+='<div class="tu-m a tu-typing">…</div>';
-    h+='</div><div class="tu-in"><textarea id="tuText" rows="1" placeholder="Almanca yaz (Türkçe de olur)…" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();window.__tuSend();}"></textarea>';
-    if(SR) h+='<button type="button" class="tu-mic" onclick="window.__tuMic()" aria-label="Konuş">🎤</button>';
-    h+='<button type="button" class="tu-send" onclick="window.__tuSend()" aria-label="Gönder">➤</button></div></section>';
-    var tx=document.getElementById("tuText"), draft=tx?tx.value:"";
-    el.innerHTML=h;
-    var t2=document.getElementById("tuText"); if(t2&&draft) t2.value=draft;
-    var c2=document.getElementById("tuChat"); if(c2) c2.scrollTop=c2.scrollHeight;
-  }
-  window.renderTutor=draw;
-  function setLive(t){ ST.live=t; var e=document.getElementById("tuLive"); if(e) e.textContent=t; }
-
-  window.__tuSetUrl=function(){ var v=(document.getElementById("tuUrl").value||"").trim(), k=(document.getElementById("tuKey").value||"").trim(); if(!/^https:\/\//.test(v)||!k) return; try{ localStorage.setItem("tutor_api",v); localStorage.setItem("tutor_key",k); }catch(e){} draw(); };
-  window.__tuScen=function(s){ if(ST.scen===s) return; stopVoice(); ST.scen=s; ST.msgs=[]; save(); draw(); };
-  window.__tuLevel=function(l){ ST.level=l; save(); draw(); };
-  window.__tuClear=function(){ stopVoice(); ST.msgs=[]; save(); draw(); };
-  window.__tuTr=function(i){ var e=document.getElementById("tutr"+i); if(e) e.style.display=e.style.display==="none"?"block":"none"; };
-  window.__tuSay=function(i){ var m=i<0?{content:OPEN[ST.scen]}:ST.msgs[i]; try{ if(typeof speak==="function") speak(m.content); }catch(e){} };
-
-  /* ---- tek seferlik mikrofon (metin kutusuna yazar) ---- */
-  window.__tuMic=function(){
-    if(!SR||ST.voice) return;
-    if(ST.rec){ try{ ST.rec.stop(); }catch(e){} return; }
-    var r=new SR(); r.lang="de-DE"; r.interimResults=false; ST.rec=r;
-    r.onresult=function(ev){ var t=ev.results[0][0].transcript; var tx=document.getElementById("tuText"); if(tx) tx.value=(tx.value?tx.value+" ":"")+t; };
-    r.onend=function(){ ST.rec=null; }; r.onerror=function(){ ST.rec=null; };
-    try{ r.start(); }catch(e){ ST.rec=null; }
-  };
-
-  /* ---- sesli sohbet: dinle → gönder → sesli cevap → tekrar dinle ---- */
-  function cancelSpeech(){ try{ window.speechSynthesis.cancel(); }catch(e){} }
-  function stopRec(){ var r=ST.rec; ST.rec=null; if(r){ r.onend=null; r.onresult=null; r.onerror=null; try{ r.abort(); }catch(e){} } }
-  function stopVoice(){ ST.voice=false; ST.vs=""; ST.live=""; ST.gen++; stopRec(); cancelSpeech(); }
-  window.__tuVoice=function(){
-    if(!SR) return;
-    if(ST.voice){ stopVoice(); draw(); return; }
-    ST.voice=true; ST.gen++; ST.live=""; draw(); listen();
-  };
-  window.__tuOrb=function(){
-    if(!ST.voice) return;
-    if(ST.vs==="speak"){ ST.gen++; cancelSpeech(); listen(); }
-    else if(ST.vs==="listen"){ /* zaten dinliyor */ }
-  };
-  function setVS(s){ ST.vs=s; draw(); }
-  function listen(){
-    if(!ST.voice) return;
-    var gen=++ST.gen, got=false;
-    stopRec();
-    var r=new SR(); r.lang="de-DE"; r.interimResults=true; r.continuous=false; ST.rec=r;
-    r.onresult=function(ev){
-      if(gen!==ST.gen) return;
-      var t="", fin=false;
-      for(var i=ev.resultIndex;i<ev.results.length;i++){ t+=ev.results[i][0].transcript; if(ev.results[i].isFinal) fin=true; }
-      setLive(t);
-      if(fin && t.trim()){ got=true; ST.rec=null; sendText(t.trim()); }
-    };
-    r.onerror=function(ev){
-      if(gen!==ST.gen) return;
-      if(ev.error==="not-allowed"||ev.error==="service-not-allowed"){ stopVoice(); draw(); try{ alert("Mikrofon izni gerekli. Tarayıcıda adres çubuğundaki kilit simgesinden mikrofona izin ver."); }catch(e){} }
-    };
-    r.onend=function(){
-      if(gen!==ST.gen||got||!ST.voice) return;
-      ST.rec=null; setTimeout(function(){ if(ST.voice&&gen===ST.gen&&ST.vs==="listen") listen(); },250);
-    };
-    ST.live=""; ST.vs="listen"; draw();
-    try{ r.start(); }catch(e){ setTimeout(function(){ if(ST.voice) listen(); },600); }
-  }
-  function speakThenListen(text){
-    var gen=++ST.gen;
-    if(!("speechSynthesis" in window)||typeof makeGermanUtter!=="function"){ listen(); return; }
-    cancelSpeech(); setVS("speak");
-    var u=makeGermanUtter(text,0.92); window.__tuUtter=u;
-    var done=false; function fin(){ if(done||gen!==ST.gen) return; done=true; if(ST.voice) listen(); }
-    u.onend=fin; u.onerror=fin;
-    try{ window.speechSynthesis.speak(u); }catch(e){ fin(); }
-  }
-
-  /* ---- gönderme ---- */
-  async function sendText(text){
-    if(ST.busy) return;
-    if(ST.scen!=="grammar" && !ST.msgs.length) ST.msgs.push({role:"assistant",content:OPEN[ST.scen],tr:""});
-    ST.msgs.push({role:"user",content:text.slice(0,600)});
-    ST.busy=true; ST.live=""; if(ST.voice) ST.vs="think"; save(); draw();
-    var ok=false;
-    try{
-      var r=await fetch(api(),{method:"POST",headers:{"Content-Type":"application/json","X-Tutor-Key":key()},
-        body:JSON.stringify({level:ST.level,scenario:ST.scen,voice:ST.voice,messages:ST.msgs.map(function(m){return {role:m.role,content:m.content};})})});
-      var d=await r.json();
-      if(!r.ok) throw new Error(d.message||("Hata "+r.status));
-      ST.msgs.push({role:"assistant",content:d.reply,tr:d.tr,fix:d.correction}); ok=true;
-    }catch(e){
-      ST.msgs.push({role:"assistant",content:"Verbindung fehlgeschlagen. ("+(e.message||"ağ hatası")+")",tr:"",fix:""});
-    }
-    ST.busy=false; save();
-    if(ST.voice){ draw(); if(ok) speakThenListen(ST.msgs[ST.msgs.length-1].content); else { stopVoice(); draw(); } }
-    else draw();
-  }
-  window.__tuSend=function(){
-    if(ST.busy) return;
-    var tx=document.getElementById("tuText"), text=(tx&&tx.value||"").trim(); if(!text) return;
-    if(tx) tx.value=""; if(ST.voice){ ST.gen++; stopRec(); cancelSpeech(); }
-    sendText(text);
-  };
-  document.addEventListener("visibilitychange",function(){ if(document.hidden&&ST.voice){ stopVoice(); try{ draw(); }catch(e){} } });
-})();
-</script>
-
 <script>try{setBottomNavActive(window.__section||"home");}catch(e){}</script>
 </body>
 </html>
