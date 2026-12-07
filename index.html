@@ -1725,7 +1725,8 @@ html[data-theme="dark"] .test-subtab:nth-child(5){border-color:#ee8fa5;}
   .pf-note{color:var(--x-tx-555555,#555);font-size:12px;margin-right:5px;}
   td.perf-cell{font-size:14px;}
   td.praet-cell{font-size:14px;}
-  .refl-badge{font-size:12px; margin-left:3px; vertical-align:baseline;}
+  .refl-badge{display:inline-block; font-size:10px; font-weight:700; margin-left:4px; padding:1px 6px; border-radius:7px; vertical-align:middle; background:var(--x-bg-ffffff,#fff); color:#8a6d2f; border:1px solid var(--brass,#C9A66B); letter-spacing:.2px;}
+  html[data-theme="dark"] .refl-badge{background:rgba(201,166,107,.14); color:#d8b878; border-color:#8a6d3a;}
   .prep-badge{display:inline-block; font-size:11px; font-weight:700; padding:0 6px; border-radius:7px; border:1px solid transparent; vertical-align:baseline; margin-left:3px; white-space:nowrap;}
   .prep-badge.pb-a{background:#E3EEF7; color:#1f4e79; border-color:#9dc3e6;}
   .prep-badge.pb-d{background:#FCE7E9; color:#8a2535; border-color:#e6a9b2;}
@@ -1736,6 +1737,7 @@ html[data-theme="dark"] .test-subtab:nth-child(5){border-color:#ee8fa5;}
   td.perf-cell .pf-part{font-weight:700;overflow-wrap:anywhere;}
   td.perf-cell.pf-hidden .pf-txt{filter:blur(7px);cursor:pointer;user-select:none;}
   td.perf-cell.pf-hidden{cursor:pointer;}
+  td.praet-cell.pf-hidden{cursor:pointer;}
   td.perf-cell.pf-hidden .pf-aux{background:#8a8f94 !important;}
   html[data-theme="dark"] .pf-aux.haben{background:#2f6b45;}
   html[data-theme="dark"] .pf-aux.sein{background:#2b5f8f;}
@@ -2254,6 +2256,7 @@ html[data-theme="dark"] .hs-ic{stroke:#8FD0F5 !important;}
       <div class="perf-bar">
         <span class="perf-legend"><span class="pf-aux haben">hat</span> haben ile &nbsp; <span class="pf-aux sein">ist</span> sein ile</span>
         <button type="button" class="btn-ghost" id="perfToggleBtn" onclick="togglePerfHidden()">🙈 Perfekt'i gizle</button>
+        <button type="button" class="btn-ghost" id="praetToggleBtn" onclick="togglePraetHidden()">🙈 Präteritum'u gizle</button>
       </div>
 
       <div class="wordlist-scroll">
@@ -11262,6 +11265,9 @@ function importList(event){
 let perfHidden = false;
 try{ perfHidden = localStorage.getItem("artikel_perf_hidden") === "1"; }catch(e){}
 const revealedPerf = new Set();
+let praetHidden = false;
+try{ praetHidden = localStorage.getItem("artikel_praet_hidden") === "1"; }catch(e){}
+const revealedPraet = new Set();
 function perfPartHtml(txt, pg){
   // "ge" vurgusu: ayrılabilen fiillerde önek ile kök arasında, diğerlerinde başta; ge-siz fiillerde yok
   if(pg === "gsz") return escapeHtml(txt);
@@ -11311,10 +11317,17 @@ function togglePerfHidden(){
   try{ localStorage.setItem("artikel_perf_hidden", perfHidden ? "1" : "0"); }catch(e){}
   renderVerbs();
 }
+function togglePraetHidden(){
+  praetHidden = !praetHidden; revealedPraet.clear();
+  try{ localStorage.setItem("artikel_praet_hidden", praetHidden ? "1" : "0"); }catch(e){}
+  renderVerbs();
+}
 function updatePerfBtn(){
   renderPerfGroups();
   const b = document.getElementById("perfToggleBtn");
   if(b) b.textContent = perfHidden ? "👁 Perfekt'i göster" : "🙈 Perfekt'i gizle";
+  const pb = document.getElementById("praetToggleBtn");
+  if(pb) pb.textContent = praetHidden ? "👁 Präteritum'u göster" : "🙈 Präteritum'u gizle";
 }
 function verbAltText(v){
   const c = v.conj || {}, im = v.imperativ || {};
@@ -11344,7 +11357,7 @@ function renderVerbs(){
     const realIdx = verbs.indexOf(v);
     const revealed = revealedVerbs.has(realIdx);
     const tr = document.createElement("tr");
-    const reflBadge = (typeof isReflexiveVerb==="function" && isReflexiveVerb(v)) ? ' <span class="refl-badge" title="Dönüşlü fiil (reflexiv)">🔄</span>' : '';
+    const reflBadge = (typeof isReflexiveVerb==="function" && isReflexiveVerb(v)) ? ' <span class="refl-badge" title="Dönüşlü fiil (reflexiv) — sich ile çekilir">🔄 dönüşlü</span>' : '';
     const _vbBase = String(v.verb||"").replace(/^sich\s+/,"");
     const _pp = (typeof VERB_PREP!=="undefined") ? VERB_PREP[_vbBase] : null;
     const prepBadge = _pp ? ' <span class="prep-badge pb-'+(_pp[1]==="A"?"a":"d")+'" title="sabit edat ('+(_pp[1]==="A"?"Akkusativ":"Dativ")+')">'+_pp[0]+'·'+_pp[1]+'</span>' : '';
@@ -11355,7 +11368,7 @@ function renderVerbs(){
       <td class="emoji-cell">${escapeHtml(v.emoji)}</td>
       <td class="word-cell" data-idx="${realIdx}">${verbDisplay}</td>
       <td class="perf-cell${perfHidden && !revealedPerf.has(realIdx) ? " pf-hidden" : ""}" data-idx="${realIdx}">${perfHtml(v)}</td>
-      <td class="praet-cell">${praetHtml(v)}</td>
+      <td class="praet-cell${praetHidden && !revealedPraet.has(realIdx) ? " pf-hidden" : ""}" data-idx="${realIdx}">${praetHtml(v)}</td>
       <td class="speak-cell"><button class="speak-btn" data-idx="${realIdx}" title="Dinle"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" style="display:block"><path d="M3 10v4h4l5 5V5L7 10H3z"/><path d="M16.5 12c0-1.77-.77-3.29-2-4.24v8.48c1.23-.95 2-2.47 2-4.24z"/><path d="M14.5 3.23v2.06c2.89 1.06 5 3.84 5 7.11s-2.11 6.05-5 7.11v2.06c4.01-1.09 7-4.86 7-9.17s-2.99-8.08-7-9.17z"/></svg></button></td>
       <td><button class="conj-btn" data-idx="${realIdx}">çekim</button></td>
       <td><button class="beispiel-btn" data-idx="${realIdx}" title="Örnek cümle">📘</button></td>
@@ -11369,6 +11382,11 @@ document.getElementById("verbTableBody").addEventListener("click", (e)=>{
   const pcell = e.target.closest(".perf-cell");
   if(pcell){
     if(perfHidden){ const k = parseInt(pcell.dataset.idx, 10); if(revealedPerf.has(k)) revealedPerf.delete(k); else revealedPerf.add(k); renderVerbs(); }
+    return;
+  }
+  const prcell = e.target.closest(".praet-cell");
+  if(prcell){
+    if(praetHidden){ const k = parseInt(prcell.dataset.idx, 10); if(revealedPraet.has(k)) revealedPraet.delete(k); else revealedPraet.add(k); renderVerbs(); }
     return;
   }
   const wcell = e.target.closest(".word-cell");
